@@ -10,6 +10,7 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 import org.springframework.stereotype.Service;
 
+import com.dung.seoanalyzer.seoanalyzer.criteria.H1Criterion;
 import com.dung.seoanalyzer.seoanalyzer.dto.SeoPageData;
 
 @Service
@@ -39,7 +40,19 @@ public class CrawlerService {
         String canonical = doc.select("link[rel=canonical]").attr("abs:href");
         String lang = doc.select("html").attr("lang");
 
-        List<String> h1List = doc.select("h1").eachText();
+        // Lấy nội dung từng thẻ H1. eachText() bỏ qua thẻ không có chữ, nên H1 chỉ chứa
+        // ảnh logo bị coi như không tồn tại; vì vậy duyệt từng thẻ và lấy alt của ảnh.
+        List<String> h1List = doc.select("h1").stream()
+                .map(h1 -> {
+                    String text = h1.text().strip();
+                    if (!text.isEmpty()) return text;
+                    String alt = h1.select("img[alt]").eachAttr("alt").stream()
+                            .map(String::strip)
+                            .filter(a -> !a.isEmpty())
+                            .findFirst().orElse("");
+                    return alt.isEmpty() ? "" : H1Criterion.IMAGE_ONLY_PREFIX + alt;
+                })
+                .toList();
         int h2Count = doc.select("h2").size();
         int h3Count = doc.select("h3").size();
 

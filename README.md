@@ -40,7 +40,7 @@ Mỗi tiêu chí được chấm 1 (đạt), 0,5 (đạt một phần) hoặc 0 
 | Cơ sở dữ liệu | MySQL 8.4 |
 | Thu thập dữ liệu | Jsoup |
 | Đo tốc độ | Google PageSpeed Insights API v5 |
-| AI | Google Gemini API (model `gemini-3.8-flash`) |
+| AI | Google Gemini API (model `gemini-3.6-flash`, đổi được trong application.properties) |
 
 ## Cài đặt và chạy
 
@@ -68,7 +68,17 @@ Mỗi tiêu chí được chấm 1 (đạt), 0,5 (đạt một phần) hoặc 0 
    .\mvnw.cmd spring-boot:run    # Windows
    ```
 4. Mở trình duyệt tại `http://localhost:8080`.
+## Kiểm thử
 
+```bash
+./mvnw test -Dtest="CriteriaTest,SeoScoringServiceTest,UrlNormalizationTest"
+```
+
+Thử nghiệm trên 22 trang thực tế (cần ứng dụng đang chạy):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File experiment\run-experiment.ps1
+```
 ## Địa chỉ trong ứng dụng
 
 ### Giao diện
