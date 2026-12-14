@@ -8,18 +8,21 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Truy vấn bảng analyses. Spring Data JPA tự sinh câu SQL từ tên phương thức,
- * không cần viết SQL thủ công.
+ * Truy vấn bảng analyses.
+ * <p>
+ * Mọi hàm đọc dữ liệu đều lọc theo người sở hữu (owner.username). Không còn hàm nào
+ * trả về bản ghi của tất cả người dùng, nên tầng trên không thể vô tình để lộ dữ liệu
+ * của người khác (lỗi IDOR: đổi id trên URL để xem bản ghi không phải của mình).
  */
 public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
 
-    /** 20 lần phân tích gần nhất của một URL, mới nhất trước. */
-    List<Analysis> findTop20ByUrlOrderByAnalyzedAtDesc(String url);
+    /** 20 lần phân tích gần nhất của một người dùng. */
+    List<Analysis> findTop20ByOwnerUsernameOrderByAnalyzedAtDesc(String username);
 
-    /** 20 lần phân tích gần nhất của mọi URL, mới nhất trước. */
-    List<Analysis> findTop20ByOrderByAnalyzedAtDesc();
+    /** 20 lần phân tích gần nhất của một người dùng cho một URL. */
+    List<Analysis> findTop20ByOwnerUsernameAndUrlOrderByAnalyzedAtDesc(String username, String url);
 
-    /** Lấy một lần phân tích kèm luôn kết quả các tiêu chí trong cùng một truy vấn. */
+    /** Một lần phân tích kèm kết quả từng tiêu chí, chỉ khi bản ghi thuộc về người dùng này. */
     @EntityGraph(attributePaths = "criteria")
-    Optional<Analysis> findWithCriteriaById(Long id);
+    Optional<Analysis> findWithCriteriaByIdAndOwnerUsername(Long id, String username);
 }

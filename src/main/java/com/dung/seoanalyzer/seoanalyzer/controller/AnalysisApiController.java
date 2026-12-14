@@ -1,6 +1,7 @@
 package com.dung.seoanalyzer.seoanalyzer.controller;
 
 import java.io.IOException;
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -46,23 +47,23 @@ public class AnalysisApiController {
     }
 
     @GetMapping("/analyze")
-    public AnalysisDetail analyze(@RequestParam String url) throws IOException {
-        return analysisService.analyzeAndSave(url);
+    public AnalysisDetail analyze(@RequestParam String url, Principal principal) throws IOException {
+        return analysisService.analyzeAndSave(url, principal.getName());
     }
 
     @GetMapping("/history")
-    public List<AnalysisSummary> history(@RequestParam(required = false) String url) {
-        return analysisService.history(url);
+    public List<AnalysisSummary> history(@RequestParam(required = false) String url, Principal principal) {
+        return analysisService.history(url, principal.getName());
     }
 
     @GetMapping("/history/{id}")
-    public AnalysisDetail detail(@PathVariable Long id) {
-        return analysisService.detail(id);
+    public AnalysisDetail detail(@PathVariable Long id, Principal principal) {
+        return analysisService.detail(id, principal.getName());
     }
 
     @GetMapping("/history/{id}/suggestions")
-    public SuggestionResponse suggestions(@PathVariable Long id) {
-        return suggestionService.getOrCreate(id);
+    public SuggestionResponse suggestions(@PathVariable Long id, Principal principal) {
+        return suggestionService.getOrCreate(id, principal.getName());
     }
 
     // ---- Xử lý lỗi: trả về thông báo dễ hiểu thay cho trang Whitelabel Error ----

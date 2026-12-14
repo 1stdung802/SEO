@@ -20,8 +20,24 @@ if (Test-Path $secret) {
 }
 if (-not $psiKey) { Write-Host 'WARNING: pagespeed.api.key not found - Lighthouse SEO score will be skipped.' -ForegroundColor Yellow }
 
+# --- Read the app account for the REST API (HTTP Basic). Never printed or written to output files. ---
+function Get-Secret([string]$name) {
+    if (-not (Test-Path $secret)) { return $null }
+    $l = Get-Content $secret | Where-Object { $_ -match ('^\s*' + [regex]::Escape($name) + '\s*=') } | Select-Object -First 1
+    if ($l) { return ($l -split '=', 2)[1].Trim() }
+    return $null
+}
+$appUser = Get-Secret 'experiment.username'
+$appPass = Get-Secret 'experiment.password'
+if (-not $appUser -or -not $appPass) {
+    Write-Host 'ERROR: add experiment.username and experiment.password to secret.properties (an account registered in the app).' -ForegroundColor Red
+    exit 1
+}
+$basic = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${appUser}:${appPass}"))
+$authHeader = @{ Authorization = "Basic $basic" }
+
 # --- Check the app is running ---
-try { Invoke-WebRequest -Uri "$app/" -UseBasicParsing -TimeoutSec 10 | Out-Null }
+try { Invoke-WebRequest -Uri "$app/login" -UseBasicParsing -TimeoutSec 10 | Out-Null }
 catch { Write-Host 'ERROR: app is not running at http://localhost:8080. Start it first (.\mvnw.cmd spring-boot:run).' -ForegroundColor Red; exit 1 }
 
 function Get-LighthouseSeo([string]$url) {
@@ -52,7 +68,7 @@ foreach ($item in $list) {
         foreach ($c in $codes) { $row["s_$c"] = ''; $row["w_$c"] = '' }
         $sw = [Diagnostics.Stopwatch]::StartNew()
         try {
-            $resp = Invoke-WebRequest -Uri ("$app/api/analyze?url=" + [uri]::EscapeDataString($item.url)) -UseBasicParsing -TimeoutSec 240
+            $resp = Invoke-WebRequest -Uri ("$app/api/analyze?url=" + [uri]::EscapeDataString($item.url)) -Headers $authHeader -UseBasicParsing -TimeoutSec 240
             $sw.Stop()
             $json = [Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray())
             $slug = ($item.url -replace '^https?://', '' -replace '[^A-Za-z0-9]+', '_').Trim('_')

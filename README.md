@@ -71,10 +71,10 @@ Mỗi tiêu chí được chấm 1 (đạt), 0,5 (đạt một phần) hoặc 0 
 ## Kiểm thử
 
 ```bash
-./mvnw test -Dtest="CriteriaTest,SeoScoringServiceTest,UrlNormalizationTest"
+./mvnw test -Dtest="CriteriaTest,SeoScoringServiceTest,UrlNormalizationTest,UserServiceTest,SecurityWebTest"
 ```
 
-Thử nghiệm trên 22 trang thực tế (cần ứng dụng đang chạy):
+Thử nghiệm trên 22 trang thực tế (cần ứng dụng đang chạy và điền `experiment.username`, `experiment.password` trong `secret.properties`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File experiment\run-experiment.ps1
@@ -98,6 +98,10 @@ powershell -ExecutionPolicy Bypass -File experiment\run-experiment.ps1
 | GET | `/api/history/{id}` | Chi tiết một lần phân tích |
 | GET | `/api/history/{id}/suggestions` | Gợi ý cải thiện bằng AI (lưu lại sau lần đầu) |
 | GET | `/api/crawl?url=...` | Chỉ trích xuất dữ liệu thô, không chấm điểm |
+
+Mọi trang web và API đều yêu cầu đăng nhập. Giao diện web dùng form đăng nhập (`/login`, `/register`);
+API dùng HTTP Basic, ví dụ: `curl -u ten_dang_nhap:mat_khau "http://localhost:8080/api/history"`.
+Mỗi người dùng chỉ xem được các lần phân tích của chính mình.
 
 ## Cấu trúc mã nguồn
 

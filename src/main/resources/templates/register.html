@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Đăng ký')}"></head>
+<body>
+<header th:replace="~{layout :: header('register')}"></header>
+
+<main class="page">
+    <section class="panel auth-card" aria-labelledby="register-heading">
+        <h1 id="register-heading">Tạo tài khoản</h1>
+
+        <form class="auth-form" th:action="@{/register}" th:object="${form}" method="post" novalidate>
+            <label for="username">Tên đăng nhập</label>
+            <input id="username" type="text" th:field="*{username}" autocomplete="username" required autofocus
+                   th:attr="aria-invalid=${#fields.hasErrors('username')} ? 'true' : null"
+                   aria-describedby="username-hint">
+            <span id="username-hint" class="hint">3–30 ký tự: chữ cái không dấu, chữ số, dấu . _ -</span>
+            <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Lỗi</span>
+
+            <label for="password">Mật khẩu</label>
+            <!-- Không dùng th:field cho ô mật khẩu để mật khẩu không bị in lại vào HTML khi form có lỗi -->
+            <input id="password" name="password" type="password" autocomplete="new-password" required
+                   th:attr="aria-invalid=${#fields.hasErrors('password')} ? 'true' : null"
+                   aria-describedby="password-hint">
+            <span id="password-hint" class="hint">Tối thiểu 8 ký tự.</span>
+            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Lỗi</span>
+
+            <label for="confirmPassword">Nhập lại mật khẩu</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required
+                   th:attr="aria-invalid=${#fields.hasErrors('confirmPassword')} ? 'true' : null">
+            <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Lỗi</span>
+
+            <button type="submit" class="btn btn-primary">Đăng ký</button>
+        </form>
+
+        <p class="hint">Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

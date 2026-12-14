@@ -18,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
+import java.security.Principal;
 import java.util.NoSuchElementException;
 
 /**
@@ -50,16 +51,16 @@ public class PageController {
     }
 
     @GetMapping("/")
-    public String index(Model model) {
-        model.addAttribute("recent", viewService.recent(RECENT_LIMIT));
+    public String index(Principal principal, Model model) {
+        model.addAttribute("recent", viewService.recent(principal.getName(), RECENT_LIMIT));
         return "index";
     }
 
     @PostMapping("/analyze")
-    public String analyze(@RequestParam(required = false) String url, Model model) {
+    public String analyze(@RequestParam(required = false) String url, Principal principal, Model model) {
         String error;
         try {
-            AnalysisDetail detail = analysisService.analyzeAndSave(url);
+            AnalysisDetail detail = analysisService.analyzeAndSave(url, principal.getName());
             return "redirect:/analysis/" + detail.id();
         } catch (IllegalArgumentException e) {
             error = e.getMessage();
@@ -69,22 +70,22 @@ public class PageController {
         }
         model.addAttribute("error", error);
         model.addAttribute("url", url);
-        model.addAttribute("recent", viewService.recent(RECENT_LIMIT));
+        model.addAttribute("recent", viewService.recent(principal.getName(), RECENT_LIMIT));
         return "index";
     }
 
     @GetMapping("/analysis/{id}")
-    public String result(@PathVariable Long id, Model model) {
-        ResultView view = viewService.result(id);
+    public String result(@PathVariable Long id, Principal principal, Model model) {
+        ResultView view = viewService.result(id, principal.getName());
         model.addAttribute("r", view);
-        model.addAttribute("chart", viewService.chartFor(view.url()));
+        model.addAttribute("chart", viewService.chartFor(view.url(), principal.getName()));
         return "result";
     }
 
     @PostMapping("/analysis/{id}/suggestions")
-    public String suggestions(@PathVariable Long id, RedirectAttributes redirect) {
+    public String suggestions(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
         try {
-            suggestionService.getOrCreate(id);
+            suggestionService.getOrCreate(id, principal.getName());
         } catch (AiServiceException e) {
             redirect.addFlashAttribute("aiError", e.getMessage());
         }
@@ -92,24 +93,27 @@ public class PageController {
     }
 
     @GetMapping("/history")
-    public String history(@RequestParam(required = false) String url, Model model) {
+    public String history(@RequestParam(required = false) String url, Principal principal, Model model) {
+        String username = principal.getName();
         model.addAttribute("url", url);
         try {
-            model.addAttribute("rows", viewService.history(url));
+            model.addAttribute("rows", viewService.history(url, username));
             if (url != null && !url.isBlank()) {
-                model.addAttribute("chart", viewService.chartForInput(url));
+                model.addAttribute("chart", viewService.chartForInput(url, username));
             }
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
-            model.addAttribute("rows", viewService.history(null));
+            model.addAttribute("rows", viewService.history(null, username));
         }
         return "history";
     }
 
     /** Trang báo lỗi khi mở một lần phân tích không tồn tại. */
     @ExceptionHandler(NoSuchElementException.class)
-    public ModelAndView notFound(NoSuchElementException e) {
+    public ModelAndView notFound(NoSuchElementException e, Principal principal) {
         ModelAndView mav = new ModelAndView("error");
+        // Trang lỗi do hàm này tạo không đi qua CurrentUserAdvice, nên gán tên người dùng thủ công
+        mav.addObject("currentUser", principal == null ? null : principal.getName());
         mav.setStatus(HttpStatus.NOT_FOUND);
         mav.addObject("status", 404);
         mav.addObject("message", e.getMessage());

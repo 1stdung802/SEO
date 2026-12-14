@@ -8,7 +8,9 @@ import com.dung.seoanalyzer.seoanalyzer.dto.SeoPageData;
 import com.dung.seoanalyzer.seoanalyzer.dto.SeoReport;
 import com.dung.seoanalyzer.seoanalyzer.entity.Analysis;
 import com.dung.seoanalyzer.seoanalyzer.entity.AnalysisCriterion;
+import com.dung.seoanalyzer.seoanalyzer.entity.AppUser;
 import com.dung.seoanalyzer.seoanalyzer.repository.AnalysisRepository;
+import com.dung.seoanalyzer.seoanalyzer.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -36,20 +38,25 @@ public class AnalysisService {
     private final PageSpeedClient pageSpeedClient;
     private final SeoScoringService scoringService;
     private final AnalysisRepository analysisRepository;
+    private final UserRepository userRepository;
 
     public AnalysisService(CrawlerService crawlerService,
                            PageSpeedClient pageSpeedClient,
                            SeoScoringService scoringService,
-                           AnalysisRepository analysisRepository) {
+                           AnalysisRepository analysisRepository,
+                           UserRepository userRepository) {
         this.crawlerService = crawlerService;
         this.pageSpeedClient = pageSpeedClient;
         this.scoringService = scoringService;
         this.analysisRepository = analysisRepository;
+        this.userRepository = userRepository;
     }
 
     /** Phân tích một URL, lưu kết quả vào database và trả về chi tiết. */
-    public AnalysisDetail analyzeAndSave(String rawUrl) throws IOException {
+    public AnalysisDetail analyzeAndSave(String rawUrl, String username) throws IOException {
         String url = normalizeUrl(rawUrl);
+        AppUser owner = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản " + username));
 
         // Bắt đầu đo tốc độ ở luồng riêng, trong lúc luồng chính crawl trang
         CompletableFuture<CoreWebVitals> vitalsFuture =
@@ -65,6 +72,7 @@ public class AnalysisService {
                 truncate(data.title(), Analysis.MAX_TITLE_LENGTH),
                 truncate(data.metaDescription(), Analysis.MAX_META_LENGTH),
                 report.analyzedAt(), report.totalScore());
+        analysis.assignOwner(owner);
         report.results().forEach(result -> analysis.addCriterion(AnalysisCriterion.from(result)));
 
         Analysis saved = analysisRepository.save(analysis);
@@ -73,10 +81,10 @@ public class AnalysisService {
     }
 
     /** Lịch sử phân tích: của một URL cụ thể, hoặc của mọi URL nếu không truyền url. */
-    public List<AnalysisSummary> history(String rawUrl) {
+    public List<AnalysisSummary> history(String rawUrl, String username) {
         List<Analysis> analyses = (rawUrl == null || rawUrl.isBlank())
-                ? analysisRepository.findTop20ByOrderByAnalyzedAtDesc()
-                : analysisRepository.findTop20ByUrlOrderByAnalyzedAtDesc(normalizeUrl(rawUrl));
+                ? analysisRepository.findTop20ByOwnerUsernameOrderByAnalyzedAtDesc(username)
+                : analysisRepository.findTop20ByOwnerUsernameAndUrlOrderByAnalyzedAtDesc(username, normalizeUrl(rawUrl));
 
         return analyses.stream()
                 .map(a -> new AnalysisSummary(a.getId(), a.getUrl(), a.getTitle(),
@@ -85,8 +93,9 @@ public class AnalysisService {
     }
 
     /** Xem lại chi tiết một lần phân tích đã lưu. */
-    public AnalysisDetail detail(Long id) {
-        Analysis analysis = analysisRepository.findWithCriteriaById(id)
+    public AnalysisDetail detail(Long id, String username) {
+        // Bản ghi của người khác được xử lý như không tồn tại (404), không tiết lộ là có tồn tại
+        Analysis analysis = analysisRepository.findWithCriteriaByIdAndOwnerUsername(id, username)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy lần phân tích có id = " + id));
 
         List<CriterionResult> results = analysis.getCriteria().stream()

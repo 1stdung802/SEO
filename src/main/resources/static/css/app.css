@@ -779,3 +779,94 @@ th:last-child, td:last-child {
         animation: none;
     }
 }
+
+/* --------------------------------------------------------------- Tài khoản: đăng nhập, đăng ký */
+
+.site-header nav {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.header-user {
+    padding: 8px 4px 8px 12px;
+    margin-left: 4px;
+    border-left: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.nav-button {
+    font: inherit;
+    font-weight: 500;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.nav-button:hover {
+    color: var(--ink);
+    background: var(--bg);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+.auth-card h1 {
+    font-size: 1.5rem;
+}
+
+.auth-form {
+    display: grid;
+    gap: 6px;
+}
+
+.auth-form label {
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.auth-form input {
+    font: inherit;
+    padding: 11px 14px;
+    border: 1px solid #B8C4CF;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.auth-form input:focus-visible {
+    outline-offset: 0;
+    border-color: var(--focus);
+}
+
+.auth-form input[aria-invalid="true"] {
+    border-color: var(--poor);
+}
+
+.auth-form .btn {
+    margin-top: 14px;
+}
+
+.field-error {
+    color: var(--poor);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.notice {
+    color: var(--good);
+    background: var(--good-bg);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-weight: 500;
+}

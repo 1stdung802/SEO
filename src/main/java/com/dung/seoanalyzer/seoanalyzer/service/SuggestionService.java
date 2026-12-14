@@ -38,8 +38,8 @@ public class SuggestionService {
     }
 
     /** Lấy gợi ý đã lưu, hoặc sinh mới bằng AI nếu chưa có. */
-    public SuggestionResponse getOrCreate(Long analysisId) {
-        Analysis analysis = analysisRepository.findWithCriteriaById(analysisId)
+    public SuggestionResponse getOrCreate(Long analysisId, String username) {
+        Analysis analysis = analysisRepository.findWithCriteriaByIdAndOwnerUsername(analysisId, username)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Không tìm thấy lần phân tích có id = " + analysisId));
 

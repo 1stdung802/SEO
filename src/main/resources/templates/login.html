@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Đăng nhập')}"></head>
+<body>
+<header th:replace="~{layout :: header('login')}"></header>
+
+<main class="page">
+    <section class="panel auth-card" aria-labelledby="login-heading">
+        <h1 id="login-heading">Đăng nhập</h1>
+
+        <p class="notice" role="status" th:if="${param.registered}">Tạo tài khoản thành công. Mời bạn đăng nhập.</p>
+        <p class="notice" role="status" th:if="${param.logout}">Bạn đã đăng xuất.</p>
+        <p class="form-error" role="alert" th:if="${param.error}">Tên đăng nhập hoặc mật khẩu không đúng.</p>
+
+        <form class="auth-form" th:action="@{/login}" method="post">
+            <label for="username">Tên đăng nhập</label>
+            <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+            <label for="password">Mật khẩu</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+            <button type="submit" class="btn btn-primary">Đăng nhập</button>
+        </form>
+
+        <p class="hint">Chưa có tài khoản? <a th:href="@{/register}">Đăng ký</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

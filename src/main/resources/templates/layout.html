@@ -21,10 +21,22 @@
     <div class="site-header-inner">
         <a class="brand" th:href="@{/}">SEO Analyzer</a>
         <nav aria-label="Điều hướng chính">
-            <a th:href="@{/}" th:classappend="${active == 'analyze'} ? 'is-active'"
-               th:attr="aria-current=${active == 'analyze'} ? 'page' : null">Phân tích</a>
-            <a th:href="@{/history}" th:classappend="${active == 'history'} ? 'is-active'"
-               th:attr="aria-current=${active == 'history'} ? 'page' : null">Lịch sử</a>
+            <th:block th:if="${currentUser != null}">
+                <a th:href="@{/}" th:classappend="${active == 'analyze'} ? 'is-active'"
+                   th:attr="aria-current=${active == 'analyze'} ? 'page' : null">Phân tích</a>
+                <a th:href="@{/history}" th:classappend="${active == 'history'} ? 'is-active'"
+                   th:attr="aria-current=${active == 'history'} ? 'page' : null">Lịch sử</a>
+                <span class="header-user" th:text="${currentUser}">dung</span>
+                <form class="logout-form" th:action="@{/logout}" method="post">
+                    <button type="submit" class="nav-button">Đăng xuất</button>
+                </form>
+            </th:block>
+            <th:block th:if="${currentUser == null}">
+                <a th:href="@{/login}" th:classappend="${active == 'login'} ? 'is-active'"
+                   th:attr="aria-current=${active == 'login'} ? 'page' : null">Đăng nhập</a>
+                <a th:href="@{/register}" th:classappend="${active == 'register'} ? 'is-active'"
+                   th:attr="aria-current=${active == 'register'} ? 'page' : null">Đăng ký</a>
+            </th:block>
         </nav>
     </div>
 </header>

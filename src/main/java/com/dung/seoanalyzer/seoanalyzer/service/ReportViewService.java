@@ -44,8 +44,8 @@ public class ReportViewService {
 
     // ------------------------------------------------------------------ Trang kết quả
 
-    public ResultView result(Long id) {
-        Analysis a = analysisRepository.findWithCriteriaById(id)
+    public ResultView result(Long id, String username) {
+        Analysis a = analysisRepository.findWithCriteriaByIdAndOwnerUsername(id, username)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy lần phân tích số " + id + "."));
 
         List<CriterionRow> rows = a.getCriteria().stream().map(ReportViewService::toRow).toList();
@@ -73,24 +73,25 @@ public class ReportViewService {
 
     // ------------------------------------------------------------------ Lịch sử
 
-    public List<HistoryRow> recent(int limit) {
-        return analysisRepository.findTop20ByOrderByAnalyzedAtDesc().stream()
+    public List<HistoryRow> recent(String username, int limit) {
+        return analysisRepository.findTop20ByOwnerUsernameOrderByAnalyzedAtDesc(username).stream()
                 .limit(limit)
                 .map(ReportViewService::toHistoryRow)
                 .toList();
     }
 
     /** Lịch sử của một URL; url trống thì trả về các lần phân tích gần nhất. */
-    public List<HistoryRow> history(String rawUrl) {
+    public List<HistoryRow> history(String rawUrl, String username) {
         List<Analysis> analyses = (rawUrl == null || rawUrl.isBlank())
-                ? analysisRepository.findTop20ByOrderByAnalyzedAtDesc()
-                : analysisRepository.findTop20ByUrlOrderByAnalyzedAtDesc(AnalysisService.normalizeUrl(rawUrl));
+                ? analysisRepository.findTop20ByOwnerUsernameOrderByAnalyzedAtDesc(username)
+                : analysisRepository.findTop20ByOwnerUsernameAndUrlOrderByAnalyzedAtDesc(
+                        username, AnalysisService.normalizeUrl(rawUrl));
         return analyses.stream().map(ReportViewService::toHistoryRow).toList();
     }
 
     /** Biểu đồ điểm theo thời gian của một URL; null nếu chưa đủ 2 lần phân tích. */
-    public ScoreChart chartFor(String url) {
-        List<Analysis> newestFirst = analysisRepository.findTop20ByUrlOrderByAnalyzedAtDesc(url);
+    public ScoreChart chartFor(String url, String username) {
+        List<Analysis> newestFirst = analysisRepository.findTop20ByOwnerUsernameAndUrlOrderByAnalyzedAtDesc(username, url);
         if (newestFirst.size() < 2) {
             return null;
         }
@@ -100,8 +101,8 @@ public class ReportViewService {
     }
 
     /** Như chartFor, nhưng nhận URL người dùng gõ và tự chuẩn hoá trước. */
-    public ScoreChart chartForInput(String rawUrl) {
-        return chartFor(AnalysisService.normalizeUrl(rawUrl));
+    public ScoreChart chartForInput(String rawUrl, String username) {
+        return chartFor(AnalysisService.normalizeUrl(rawUrl), username);
     }
 
     // ------------------------------------------------------------------ Tính toán
