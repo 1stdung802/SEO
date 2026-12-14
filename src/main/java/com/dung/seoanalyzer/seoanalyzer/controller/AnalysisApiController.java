@@ -1,11 +1,10 @@
 package com.dung.seoanalyzer.seoanalyzer.controller;
 
-import com.dung.seoanalyzer.seoanalyzer.dto.AnalysisDetail;
-import com.dung.seoanalyzer.seoanalyzer.dto.AnalysisSummary;
-import com.dung.seoanalyzer.seoanalyzer.dto.SuggestionResponse;
-import com.dung.seoanalyzer.seoanalyzer.service.AiServiceException;
-import com.dung.seoanalyzer.seoanalyzer.service.AnalysisService;
-import com.dung.seoanalyzer.seoanalyzer.service.SuggestionService;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -16,10 +15,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
+import com.dung.seoanalyzer.seoanalyzer.dto.AnalysisDetail;
+import com.dung.seoanalyzer.seoanalyzer.dto.AnalysisSummary;
+import com.dung.seoanalyzer.seoanalyzer.dto.SuggestionResponse;
+import com.dung.seoanalyzer.seoanalyzer.service.AiServiceException;
+import com.dung.seoanalyzer.seoanalyzer.service.AnalysisService;
+import com.dung.seoanalyzer.seoanalyzer.service.SuggestionService;
 
 /**
  * API phân tích SEO và xem lịch sử, trả về JSON.
@@ -65,7 +66,11 @@ public class AnalysisApiController {
     }
 
     // ---- Xử lý lỗi: trả về thông báo dễ hiểu thay cho trang Whitelabel Error ----
-
+    
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleBadId(Exception e) {
+        return error(HttpStatus.BAD_REQUEST, "Mã lần phân tích phải là một số, ví dụ /api/history/64.");
+    }
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<Map<String, String>> handleMissingParam(MissingServletRequestParameterException e) {
         return error(HttpStatus.BAD_REQUEST, "Thiếu tham số '" + e.getParameterName()
