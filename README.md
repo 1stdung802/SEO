@@ -14,6 +14,7 @@ Hệ thống phân tích và đánh giá SEO on-page ứng dụng trí tuệ nh�
 - **Mô phỏng hiển thị trên Google**: cho thấy title và meta description bị cắt ở đâu trên trang kết quả tìm kiếm.
 - **Gợi ý cải thiện bằng AI** (Gemini), có công cụ đếm lại độ dài bản viết lại.
 - **Lưu lịch sử** mọi lần phân tích, vẽ biểu đồ điểm của một trang theo thời gian.
+- **Tài khoản người dùng**: đăng ký, đăng nhập, đăng xuất; mỗi người chỉ xem được dữ liệu phân tích của mình.
 
 ## Bộ tiêu chí chấm điểm
 
@@ -35,7 +36,7 @@ Mỗi tiêu chí được chấm 1 (đạt), 0,5 (đạt một phần) hoặc 0 
 | Thành phần | Công nghệ |
 |---|---|
 | Ngôn ngữ | Java 25 |
-| Framework | Spring Boot 4.1 (Spring MVC, Spring Data JPA) |
+| Framework | Spring Boot 4.1 (Spring MVC, Spring Data JPA, Spring Security) |
 | Giao diện | Thymeleaf (render phía server), CSS thuần, biểu đồ SVG vẽ trên server |
 | Cơ sở dữ liệu | MySQL 8.4 |
 | Thu thập dữ liệu | Jsoup |
@@ -61,13 +62,14 @@ Mỗi tiêu chí được chấm 1 (đạt), 0,5 (đạt một phần) hoặc 0 
    ```bash
    cp src/main/resources/secret.properties.example src/main/resources/secret.properties
    ```
-   Mở `secret.properties` và điền mật khẩu MySQL cùng 2 API key.
+   Mở `secret.properties` và điền mật khẩu MySQL cùng 2 API key. Hai khoá `experiment.*` chỉ cần khi chạy kịch bản thử nghiệm.
 3. Chạy ứng dụng. Database `seo_analyzer` và các bảng được tạo tự động ở lần chạy đầu.
    ```bash
    ./mvnw spring-boot:run        # macOS / Linux
    .\mvnw.cmd spring-boot:run    # Windows
    ```
-4. Mở trình duyệt tại `http://localhost:8080`.
+4. Mở trình duyệt tại `http://localhost:8080`, tạo tài khoản ở trang **Đăng ký** rồi đăng nhập.
+
 ## Kiểm thử
 
 ```bash
@@ -79,12 +81,14 @@ Thử nghiệm trên 22 trang thực tế (cần ứng dụng đang chạy và �
 ```powershell
 powershell -ExecutionPolicy Bypass -File experiment\run-experiment.ps1
 ```
+
 ## Địa chỉ trong ứng dụng
 
 ### Giao diện
 
 | Địa chỉ | Nội dung |
 |---|---|
+| `/login`, `/register` | Đăng nhập, đăng ký (truy cập được khi chưa đăng nhập) |
 | `/` | Trang chủ: nhập URL, các lần phân tích gần đây |
 | `/analysis/{id}` | Kết quả một lần phân tích |
 | `/history` | Lịch sử, lọc theo URL |
@@ -94,7 +98,7 @@ powershell -ExecutionPolicy Bypass -File experiment\run-experiment.ps1
 | Phương thức | Địa chỉ | Mô tả |
 |---|---|---|
 | GET | `/api/analyze?url=...` | Phân tích và lưu kết quả |
-| GET | `/api/history?url=...` | Lịch sử phân tích (bỏ `url` để xem tất cả) |
+| GET | `/api/history?url=...` | Lịch sử phân tích của người dùng (bỏ `url` để xem tất cả) |
 | GET | `/api/history/{id}` | Chi tiết một lần phân tích |
 | GET | `/api/history/{id}/suggestions` | Gợi ý cải thiện bằng AI (lưu lại sau lần đầu) |
 | GET | `/api/crawl?url=...` | Chỉ trích xuất dữ liệu thô, không chấm điểm |
@@ -107,10 +111,11 @@ Mỗi người dùng chỉ xem được các lần phân tích của chính mìn
 
 ```
 src/main/java/com/dung/seoanalyzer/seoanalyzer/
-├── controller/   Nhận yêu cầu: trang giao diện và API JSON
-├── service/      Nghiệp vụ: thu thập, đo tốc độ, chấm điểm, gọi AI, chuẩn bị dữ liệu hiển thị
+├── security/     Cấu hình Spring Security: đăng nhập bằng form, HTTP Basic cho API, BCrypt
+├── controller/   Nhận yêu cầu: trang giao diện, đăng nhập/đăng ký và API JSON
+├── service/      Nghiệp vụ: thu thập, đo tốc độ, chấm điểm, gọi AI, chuẩn bị dữ liệu hiển thị, tài khoản
 ├── criteria/     Mỗi tiêu chí SEO là một class riêng, cùng tuân theo interface SeoCriterion
-├── entity/       Ánh xạ bảng analyses và analysis_criteria
+├── entity/       Ánh xạ bảng users, analyses và analysis_criteria
 ├── repository/   Truy vấn database bằng Spring Data JPA
 └── dto/          Đối tượng truyền dữ liệu giữa các tầng
 ```
@@ -122,6 +127,7 @@ Thêm tiêu chí mới chỉ cần tạo một class mới trong `criteria/`. Sp
 - Jsoup chỉ đọc HTML gốc, không chạy JavaScript, nên nội dung tải động (ảnh lazy-load, trang dựng hoàn toàn bằng JavaScript) có thể bị đếm thiếu.
 - Số từ được đếm theo khoảng trắng, nên với tiếng Việt là đếm theo âm tiết chứ không theo từ.
 - AI có thể ghi sai số ký tự của bản viết lại. Giao diện có công cụ đếm lại để kiểm chứng.
+- Chức năng tài khoản ở mức cơ bản: chưa giới hạn số lần đăng nhập sai, chưa có khôi phục mật khẩu qua email.
 - Ở gói miễn phí, dữ liệu gửi lên Gemini có thể được Google dùng để cải thiện sản phẩm. Hệ thống chỉ gửi dữ liệu công khai của trang web được phân tích.
 
 ## Tác giả
