@@ -20,7 +20,8 @@ import java.util.Map;
  * Cấu hình trong application.properties / secret.properties:
  * <ul>
  *   <li>gemini.api.key: API key lấy từ Google AI Studio (đặt trong secret.properties)</li>
- *   <li>gemini.model: tên model, mặc định gemini-3.8-flash (thuộc nhóm miễn phí)</li>
+ *   <li>gemini.model: tên model chính (application.properties đặt gemini-3.6-flash;
+ *       nếu không khai báo thì dùng gemini-3.8-flash)</li>
  *   <li>gemini.timeout-seconds: thời gian chờ tối đa, mặc định 60 giây</li>
  *   <li>gemini.fallback-model: model dự phòng khi model chính quá tải (tuỳ chọn, để trống thì không dùng)</li>
  *   <li>gemini.max-attempts: số lần thử với mỗi model khi gặp lỗi tạm thời 500/502/503/504, mặc định 3</li>

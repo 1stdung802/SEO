@@ -2,7 +2,7 @@
 
 Hệ thống phân tích và đánh giá SEO on-page ứng dụng trí tuệ nhân tạo. Người dùng nhập địa chỉ một trang web, hệ thống thu thập dữ liệu, chấm điểm theo 8 tiêu chí có căn cứ từ tài liệu chính thức của Google, đo tốc độ tải thật, rồi dùng AI đề xuất cách sửa cụ thể.
 
-Đồ án tốt nghiệp ngành Công nghệ thông tin, Trường Đại học Thuỷ Lợi.
+Đồ án tốt nghiệp ngành Công nghệ thông tin, Trường Đại học Thủy Lợi.
 
 ![Trang kết quả phân tích](docs/ket-qua.png)
 
@@ -41,7 +41,7 @@ Mỗi tiêu chí được chấm 1 (đạt), 0,5 (đạt một phần) hoặc 0 
 | Cơ sở dữ liệu | MySQL 8.4 |
 | Thu thập dữ liệu | Jsoup |
 | Đo tốc độ | Google PageSpeed Insights API v5 |
-| AI | Google Gemini API (model `gemini-3.6-flash`, đổi được trong application.properties) |
+| AI | Google Gemini API (model `gemini-3.6-flash`, dự phòng `gemini-3.8-flash`; đổi được trong application.properties) |
 
 ## Cài đặt và chạy
 
@@ -132,5 +132,5 @@ Thêm tiêu chí mới chỉ cần tạo một class mới trong `criteria/`. Sp
 
 ## Tác giả
 
-Nguyễn Quang Dũng, lớp 64CNTT3, Trường Đại học Thuỷ Lợi.
+Nguyễn Quang Dũng, lớp 64CNTT3, Trường Đại học Thủy Lợi.
 Giáo viên hướng dẫn: ThS. Hoàng Quốc Dũng.
