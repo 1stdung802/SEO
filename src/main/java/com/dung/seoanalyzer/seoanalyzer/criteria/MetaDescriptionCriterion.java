@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
  * <p>
  * Căn cứ: Google SEO Starter Guide khuyến nghị mô tả tóm tắt, chính xác nội dung trang,
  * vì Google có thể dùng nó làm đoạn trích (snippet) trên kết quả tìm kiếm.
- * Ngưỡng 70-160 ký tự lấy từ thực tiễn ngành (Moz).
+ * Cận trên 160 ký tự theo Ahrefs, cận dưới 70 do đề tài chọn.
  * <p>
  * Thang điểm: 1 = có và đúng độ dài; 0.5 = có nhưng quá ngắn/dài; 0 = không có.
  */
@@ -38,7 +38,7 @@ public class MetaDescriptionCriterion implements SeoCriterion {
 
     @Override
     public String source() {
-        return "Google SEO Starter Guide; ngưỡng độ dài: Moz";
+        return "Google Search Central; độ dài tối đa theo Ahrefs";
     }
 
     @Override

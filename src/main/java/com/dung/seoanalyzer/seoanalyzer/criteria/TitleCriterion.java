@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
  * Tiêu chí 1 - Thẻ tiêu đề (title).
  * <p>
  * Căn cứ: Google SEO Starter Guide khuyến nghị tiêu đề mô tả rõ nội dung và ngắn gọn.
- * Ngưỡng 30-60 ký tự lấy từ thực tiễn ngành (Moz), vì Google không công bố con số cụ thể.
+ * Cận trên 60 ký tự theo nghiên cứu của Shepard, cận dưới 30 do đề tài chọn, vì Google không công bố con số cụ thể.
  * <p>
  * Thang điểm: 1 = có và đúng độ dài; 0.5 = có nhưng quá ngắn/dài; 0 = không có.
  */
@@ -37,7 +37,7 @@ public class TitleCriterion implements SeoCriterion {
 
     @Override
     public String source() {
-        return "Google SEO Starter Guide; ngưỡng độ dài: Moz";
+        return "Google Search Central; độ dài tối đa theo Shepard";
     }
 
     @Override

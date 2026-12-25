@@ -20,10 +20,10 @@ Hệ thống phân tích và đánh giá SEO on-page ứng dụng trí tuệ nh�
 
 | # | Tiêu chí | Trọng số | Điều kiện đạt | Căn cứ |
 |---|---|---|---|---|
-| 1 | Thẻ title | 20 | Có, dài 30–60 ký tự | Google SEO Starter Guide; ngưỡng độ dài: Moz |
-| 2 | Meta description | 15 | Có, dài 70–160 ký tự | Google SEO Starter Guide; ngưỡng độ dài: Moz |
+| 1 | Thẻ title | 20 | Có, dài 30–60 ký tự | Google Search Central; độ dài tối đa theo Shepard |
+| 2 | Meta description | 15 | Có, dài 70–160 ký tự | Google Search Central; độ dài tối đa theo Ahrefs |
 | 3 | Thẻ H1 | 15 | Có ít nhất 1 H1 có nội dung | Google SEO Starter Guide |
-| 4 | Phân cấp heading | 10 | Có H2, không nhảy cấp từ H1 xuống H3 | Thực tiễn ngành |
+| 4 | Phân cấp heading | 10 | Có H2, không nhảy cấp từ H1 xuống H3 | W3C (khả năng tiếp cận) |
 | 5 | Alt của ảnh | 15 | Từ 90% ảnh có alt | Google Image SEO Guidelines |
 | 6 | Thẻ canonical | 10 | Có URL canonical hợp lệ | Google Search Central |
 | 7 | Liên kết nội bộ | 15 | Có ít nhất 1 liên kết nội bộ | Google SEO Starter Guide |

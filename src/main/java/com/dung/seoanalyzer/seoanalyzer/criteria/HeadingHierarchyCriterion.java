@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 /**
  * Tiêu chí 4 - Phân cấp heading.
  * <p>
- * Căn cứ: thực tiễn ngành về cấu trúc nội dung. Heading nên đi theo thứ bậc
+ * Căn cứ: hướng dẫn của W3C về cấu trúc trang. Heading nên đi theo thứ bậc
  * H1 → H2 → H3, không nhảy cấp (VD: có H3 nhưng không có H2).
  * <p>
  * Thang điểm: 1 = có H2 và không nhảy cấp; 0.5 = chưa có heading phụ; 0 = nhảy cấp.
@@ -34,7 +34,7 @@ public class HeadingHierarchyCriterion implements SeoCriterion {
 
     @Override
     public String source() {
-        return "Thực tiễn ngành về cấu trúc nội dung";
+        return "W3C: cấu trúc heading, khả năng tiếp cận";
     }
 
     @Override
